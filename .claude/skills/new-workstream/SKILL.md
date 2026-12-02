@@ -141,6 +141,8 @@ The briefing must be self-contained — the worker has no memory of this convers
 - What the problem is and why it matters.
 - The branch already exists (don't create it).
 
+Do **not** add anything the user didn't ask for: no likely causes, suggested fixes, profiling steps, implementation approach, or other guidance. Bosun has far less context than the worker, and the worker runs a smarter model. State the request in the user's own words, plus logistics only (branch/PR state, dependencies on other streams, "ask Roy if unclear").
+
 Do **not** repeat constraints that are already in the user's global CLAUDE.md (TDD, commit cadence, PR cadence, no rebase/amend, `git switch`/`git restore`, PR title format, etc.) — the worker's Claude instance loads that file automatically and will follow those rules without being told.
 
 ## What not to do
