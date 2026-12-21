@@ -16,22 +16,28 @@ The effort's specifics (board, frame, item order, branch prefix, key) live in a 
 3. **Watch for the PR**: run `lookout watch-repo <owner/repo>` in the background. It exits after one new PR. Restart it after every exit while any stream has no PR yet. It ignores PRs already open when it starts, so each time you arm it, also run `gh pr list --state all --head <branch>` for every stream with no known PR; a stream may have opened (or even merged) its PR in between.
 4. **PR opened**: if it's from one of your streams, link the box to the PR, set its detail to `PR #N · in progress`, then run `lookout watch <pr>` in the background.
 5. **PR exit**:
-   - `0` merged: box teal like the effort's other done boxes, detail `live · PR #N` linked, no expiry. Bump the progress bar (`percent` and `label`). Clean up the stream (below). Start the next todo (step 1).
+   - `0` merged: detail `merged · PR #N · verifying`, still outlined. Start the next todo (step 1). Then verify the deploy (below).
    - `1` closed: put the box back to todo (dashed) and tell the user.
    - `2` failed checks, `3` conflict: tell the worker via `cmux send` to the stream's Claude tab, then re-run `lookout watch <pr>`.
 6. **Report each event in one line** to the user: what changed and the PR URL.
 
 Run as many streams at once as the user asked for; default is one.
 
-## Cleanup after merge
+## Verify the deploy, then clean up
 
-Use the `cleanup-workstream` skill on the merged stream's workspace. It checks the PR is merged, stops the worker, removes the worktree and closes the workspace. Never touch the "Bosun" workspace.
+A merged stream stays open until its worker has checked its change in production.
+
+1. Wait for the production deploy of the merge commit to finish: find its run with `gh run list --branch <default branch> --commit <merge sha>` and `gh run watch <id>` in the background. If the deploy fails, tell the user and the worker.
+2. Tell the worker via `cmux send` to its Claude tab: its PR #N is live in production; verify the change there and report the result to the user.
+3. Wait until the worker reports it verified (read its screen) or the user says so. Only then: box teal like the effort's other done boxes, detail `live · PR #N` linked, no expiry, and bump the progress bar (`percent` and `label`).
+4. If verification fails, leave the stream open, mark the box with what failed, and tell the user.
+5. Clean up: use the `cleanup-workstream` skill on the merged stream's workspace. It checks the PR is merged, stops the worker, removes the worktree and closes the workspace. Never touch the "Bosun" workspace.
 
 ## Board rules
 
 - Every stream has exactly one box. Patch boxes in place; never redraw the frame.
 - Every status text and widget gets an `expires`. Re-arm it when you re-check.
-- Keep the progress bar's count in step with the teal boxes.
+- Keep the progress bar's count in step with the teal boxes. Teal means verified in production, not just merged.
 - When you find a stale fact elsewhere on the board (an item done that still shows todo), fix it in place.
 
 ## Keeping the loop alive
