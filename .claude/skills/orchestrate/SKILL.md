@@ -13,7 +13,7 @@ The effort's specifics (board, frame, item order, branch prefix, key) live in a 
 
 1. **Start a stream** for the next todo item with the `new-workstream` skill. Brief it in the user's words plus logistics. Put it in the effort's cmux group, using the same color as the effort's other streams.
 2. **Mark the board box in progress** right away: solid accent outline, bouncing label, detail line `in progress · workstream` with `expires: "1d"` and `source` set to the branch name.
-3. **Watch for the PR**: run `lookout watch-repo <owner/repo>` in the background. It exits after one new PR. Restart it after every exit while any stream has no PR yet.
+3. **Watch for the PR**: run `lookout watch-repo <owner/repo>` in the background. It exits after one new PR. Restart it after every exit while any stream has no PR yet. It ignores PRs already open when it starts, so each time you arm it, also run `gh pr list --state all --head <branch>` for every stream with no known PR; a stream may have opened (or even merged) its PR in between.
 4. **PR opened**: if it's from one of your streams, link the box to the PR, set its detail to `PR #N · in progress`, then run `lookout watch <pr>` in the background.
 5. **PR exit**:
    - `0` merged: box teal like the effort's other done boxes, detail `live · PR #N` linked, no expiry. Bump the progress bar (`percent` and `label`). Clean up the stream (below). Start the next todo (step 1).
