@@ -12,8 +12,9 @@ The effort's specifics (board, frame, item order, branch prefix, key) live in a 
 ## Loop
 
 1. **Start a stream** for the next todo item with the `new-workstream` skill. Brief it in the user's words plus logistics. Put it in the effort's cmux group, using the same color as the effort's other streams.
+   The briefing tells the worker: once its PR is merged, deployed and verified in production (or verification failed), send the orchestrator one message with `SendMessage` to this session's name as `ListAgents` shows it (give the name and the repo path), naming its PRs and whether verification passed. That message wakes the orchestrator to clean it up.
 2. **Mark the board box in progress** right away: solid accent outline, bouncing label, detail line `in progress · workstream` with `expires: "1d"` and `source` set to the branch name.
-3. **Watch for the PR**: run `lookout watch-repo <owner/repo>` in the background. It exits after one new PR. Restart it after every exit while any stream has no PR yet. It ignores PRs already open when it starts, so each time you arm it, also run `gh pr list --state all --head <branch>` for every stream with no known PR; a stream may have opened (or even merged) its PR in between.
+3. **Watch for the PR**: run `lookout watch-repo <owner/repo>` in the background. It exits after one new PR. Restart it after every exit while any stream has no PR yet. It ignores PRs already open when it starts, so each time you arm it, also run `gh pr list --state all --limit 10` and match every PR to a live stream; a stream may have opened (or even merged) a PR in between, including extra fix PRs.
 4. **PR opened**: if it's from one of your streams, link the box to the PR, set its detail to `PR #N · in progress`, then run `lookout watch <pr>` in the background.
 5. **PR exit**:
    - `0` merged: detail `merged · PR #N · verifying`, still outlined. Start the next todo (step 1). Then verify the deploy (below).
