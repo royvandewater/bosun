@@ -36,6 +36,7 @@ A merged stream stays open until its worker has checked its change in production
 ## Board rules
 
 - Every stream has exactly one box. Patch boxes in place; never redraw the frame.
+- Bug-fix PRs count as streams too, including ones a worker spins off: give each a box in a "Fixes" zone, with its detail naming the item it fixes, and track it through the same merge and verify steps.
 - Every status text and widget gets an `expires`. Re-arm it when you re-check.
 - Keep the progress bar's count in step with the teal boxes. Teal means verified in production, not just merged.
 - When you find a stale fact elsewhere on the board (an item done that still shows todo), fix it in place.
