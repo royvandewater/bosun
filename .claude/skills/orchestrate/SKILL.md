@@ -28,7 +28,7 @@ Run as many streams at once as the user asked for; default is one.
 
 A merged stream stays open until its worker has checked its change in production.
 
-1. Wait for the production deploy of the merge commit to finish: find its run with `gh run list --branch <default branch> --commit <merge sha>` and `gh run watch <id>` in the background. If the deploy fails, tell the user and the worker.
+1. Wait for the production deploy of the merge commit to finish: find its run with `gh run list --branch <default branch> --commit <merge sha> --workflow <deploy workflow>` (other workflows, such as Dependency Graph, run on the same commit) and `gh run watch <id>` in the background. If the deploy fails, tell the user and the worker.
 2. Tell the worker via `cmux send` to its Claude tab: its PR #N is live in production; verify the change there and report the result to the user.
 3. Wait until the worker reports it verified (read its screen) or the user says so. Only then: box teal like the effort's other done boxes, detail `live · PR #N` linked, no expiry, and bump the progress bar (`percent` and `label`).
 4. If verification fails, leave the stream open, mark the box with what failed, and tell the user.
