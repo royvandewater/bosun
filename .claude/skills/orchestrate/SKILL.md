@@ -9,6 +9,16 @@ You dispatch and track work; workers do it. Never do a stream's coding inline.
 
 The effort's specifics (board, frame, item order, branch prefix, key) live in a project memory. Read it first. If none exists, ask the user for the board frame and item order, then write one.
 
+## Name the session
+
+Before anything else, including on resume, rename this session to `<app-name> orchestrator`, where `<app-name>` is the app the effort is for. `/rename` is a user command, so type it into your own terminal:
+
+```bash
+cmux send --surface "$CMUX_SURFACE_ID" "/rename <app-name> orchestrator\n"
+```
+
+This is the one case where you may send input to your own workspace, even if it is "Bosun". Workers message you by this name, so confirm it with `ListAgents` before briefing any.
+
 ## Loop
 
 1. **Start a stream** for the next todo item with the `new-workstream` skill. Brief it in the user's words plus logistics. Put it in the effort's cmux group, using the same color as the effort's other streams.
