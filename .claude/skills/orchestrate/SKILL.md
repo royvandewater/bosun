@@ -1,13 +1,15 @@
 ---
 name: orchestrate
-description: Act as orchestrator for a multi-stream effort tracked on an Inkfinity board. Dispatches one workstream per todo item, watches their PRs, keeps the board current, cleans up merged streams and starts the next one. Use when the user says "you're the orchestrator", "resume orchestrating", or hands you a board section of work to drive.
+description: Act as orchestrator for a multi-stream effort. Dispatches one workstream per todo item, watches their PRs, keeps the effort's Inkfinity board current if it has one, cleans up merged streams and starts the next one. Use when the user says "you're the orchestrator", "resume orchestrating", or hands you a list or board section of work to drive.
 ---
 
 # Orchestrate
 
 You dispatch and track work; workers do it. Never do a stream's coding inline.
 
-The effort's specifics (board, frame, item order, branch prefix, key) live in a project memory. Read it first. If none exists, ask the user for the board frame and item order, then write one.
+The effort's specifics (item order, branch prefix, and board, frame and key if it has a board) live in a project memory. Read it first. If none exists, ask the user what to work on, then write one.
+
+A board is optional. Use one only if the memory or the user names it. Never ask whether there is one. Without a board, skip every board, box and progress bar instruction below.
 
 ## Name the session
 
@@ -69,7 +71,7 @@ A merged stream stays open until its worker has checked its change in production
 4. If verification fails, leave the stream open, mark the box with what failed, and tell the user.
 5. Clean up: use the `cleanup-workstream` skill on the merged stream's workspace. It checks the PR is merged, stops the worker, removes the worktree and closes the workspace. Never touch the "Bosun" workspace.
 
-## Board rules
+## Board rules (only if the effort has a board)
 
 - Every stream has exactly one box. Patch boxes in place; never redraw the frame.
 - Bug-fix PRs count as streams too, including ones a worker spins off: give each a box in a "Fixes" zone, with its detail naming the item it fixes, and track it through the same merge and verify steps.
@@ -79,4 +81,4 @@ A merged stream stays open until its worker has checked its change in production
 
 ## Keeping the loop alive
 
-Background watchers wake you when they exit. Keep the notification relay running for as long as any stream is open. If a session ends, the next session resumes by reading the memory, listing open PRs (`gh pr list`) and live workspaces (`cmux workspace list`), reconciling the board with them, and then re-arming the watchers and the relay.
+Background watchers wake you when they exit. Keep the notification relay running for as long as any stream is open. If a session ends, the next session resumes by reading the memory, listing open PRs (`gh pr list`) and live workspaces (`cmux workspace list`), reconciling the board (if any) with them, and then re-arming the watchers and the relay.
