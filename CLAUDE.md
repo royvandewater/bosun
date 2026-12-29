@@ -16,6 +16,7 @@ Bosun is a meta-project: it holds CLAUDE.md files and skills used to manage *oth
 
 - Commit and push after **every** change to files in this repo. No batching.
 - Commit directly to `main`. Do not create feature branches in this repo.
+- Don't open PRs in this repo. If you're in a worktree on a branch, merge it directly to `main` when the work is done: `git fetch origin`, `git merge origin/main`, then `git push origin HEAD:main`.
 - Push immediately after committing so other Claude instances can pull the latest skills/configs.
 
 ## Conventions
